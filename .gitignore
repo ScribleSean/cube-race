@@ -1,0 +1,7 @@
+CLAUDE.md
+AGENTS.md
+.claude/
+.codex/
+*.local.md
+HANDOFF*
+.DS_Store
