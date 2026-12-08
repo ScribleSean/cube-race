@@ -2,7 +2,7 @@
 
 A live 1v1 Rubik's cube race in the browser. Two players open the same room, get the same 3x3 scramble each round, and solve on their own timers. First to 3 round wins.
 
-Play: https://scriblesean.github.io/cube-race/
+Play: https://cube.arackal.org/
 
 Start a race and send the link. Hold the timer to arm it, release to start, tap to stop; a short tap first starts 15 s of inspection.
 
