@@ -199,12 +199,13 @@
     pending = host ? null : store.get("sbr:pending:" + c, null);
     if (location.hash.slice(1) !== code) history.replaceState(null, "", "#" + code);
     if (!window.Peer) { status("Couldn't load the race. Check the connection and reload."); return; }
+    if (!host) status("Connecting…");
     prepareRelay().then(() => { if (code !== c || peer) return; host ? openHost() : openGuest(); render(); });
     beat = Date.now(); clearInterval(hb); hb = setInterval(heartbeat, PING_MS);
     render();
   }
   function stop() {
-    clearInterval(hb); clearTimeout(holdTimer);
+    clearInterval(hb); resetTimer();
     try { conn && conn.close(); peer && peer.destroy(); } catch {}
     peer = conn = null;
   }
@@ -320,7 +321,8 @@
     for (let i = 1; i <= m.round; i++) {
       const o = R.outcome(m, i); if (!o.done) continue;
       const tr = document.createElement("tr");
-      const cells = [String(i), L.fmt(o.times[me]), L.fmt(o.times[op]), o.winner === "tie" ? "Tie" : o.winner === me ? "You" : opName()];
+      const pen = (p) => ((m.solves[i] || {})[p] || {}).pen === 2 ? "+" : "";
+      const cells = [String(i), L.fmt(o.times[me]) + pen(me), L.fmt(o.times[op]) + pen(op), o.winner === "tie" ? "Tie" : o.winner === me ? "You" : opName()];
       for (const t of cells) { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); }
       tr.dataset.win = o.winner === me ? "me" : o.winner === "tie" ? "tie" : "op";
       tb.appendChild(tr);
@@ -333,6 +335,11 @@
   // ---------- timer (the machine is in logic.js) ----------
   const pad = $("pad");
   let tst = L.Timer.init(), holdTimer = 0, raf = 0;
+  // Leaving a room drops any timer in progress: no inspection countdown, frame loop or wake lock carries into the next one.
+  function resetTimer() {
+    tst = L.Timer.init(); clearTimeout(holdTimer); cancelAnimationFrame(raf); awake(false);
+    pad.className = "pad idle"; $("cancel").hidden = true; myLive = "ready";
+  }
   const st0 = () => tst;
   const holdingPhase = (p) => p === "holding" || p === "inspect-holding";
   const running = () => tst.phase === "running";
